@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ATP Teaneck | Players</title>
+  <style>
+    :root {
+      --green: #2ecc71;
+      --green-dark: #27ae60;
+      --green-glow: rgba(46, 204, 113, 0.25);
+      --dark: #0a0e0d;
+      --dark-2: #111714;
+      --dark-3: #1a1f1c;
+      --dark-4: #222926;
+      --border: rgba(46, 204, 113, 0.15);
+      --text: #e8f0eb;
+      --text-muted: #7a9a82;
+      --gold: #f0c040;
+      --silver: #b0bec5;
+      --bronze: #cd7f32;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--dark); color: var(--text); line-height: 1.6; }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: rgba(10,14,13,0.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem; display: flex; align-items: center; justify-content: space-between; height: 64px;
+    }
+    .nav-logo { font-size: 1.3rem; font-weight: 800; letter-spacing: -0.5px; color: var(--green); text-decoration: none; }
+    .nav-logo span { color: var(--text); }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a { color: var(--text-muted); text-decoration: none; font-size: 0.9rem; font-weight: 500; transition: color 0.2s; }
+    .nav-links a:hover, .nav-links a.active { color: var(--green); }
+    .nav-cta { background: var(--green); color: #000; border: none; padding: 0.5rem 1.25rem; border-radius: 6px; font-weight: 700; font-size: 0.85rem; cursor: pointer; text-decoration: none; }
+
+    /* ── PAGE HEADER ── */
+    .page-header {
+      padding: 120px 2rem 60px;
+      background: var(--dark-2);
+      border-bottom: 1px solid var(--border);
+      position: relative; overflow: hidden;
+    }
+    .page-header-bg {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 60% 80% at 0% 50%, rgba(46,204,113,0.08) 0%, transparent 60%);
+    }
+    .page-header .container { position: relative; }
+    .page-header-label { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: var(--green); margin-bottom: 0.5rem; }
+    .page-header h1 { font-size: clamp(2.5rem, 5vw, 3.5rem); font-weight: 900; letter-spacing: -1.5px; margin-bottom: 0.75rem; }
+    .page-header p { color: var(--text-muted); font-size: 1.05rem; max-width: 520px; }
+
+    /* ── CONTAINER ── */
+    .container { max-width: 1100px; margin: 0 auto; }
+    section { padding: 60px 2rem; }
+
+    /* ── YEAR TABS ── */
+    .year-bar {
+      background: var(--dark-3); border-bottom: 1px solid var(--border);
+      padding: 0 2rem; position: sticky; top: 64px; z-index: 50;
+      display: flex; align-items: center; gap: 0; overflow-x: auto;
+    }
+    .year-tab {
+      background: none; border: none; border-bottom: 3px solid transparent;
+      color: var(--text-muted); padding: 1rem 1.5rem;
+      font-size: 0.9rem; font-weight: 600; cursor: pointer;
+      transition: color 0.2s, border-color 0.2s; white-space: nowrap;
+      font-family: inherit;
+    }
+    .year-tab:hover { color: var(--text); }
+    .year-tab.active { color: var(--green); border-bottom-color: var(--green); }
+
+    /* ── SEASON SUMMARY BAR ── */
+    .season-summary {
+      background: var(--dark-2); border-bottom: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+    }
+    .season-summary-inner {
+      max-width: 1100px; margin: 0 auto;
+      display: flex; gap: 3rem; flex-wrap: wrap;
+    }
+    .ss-stat { text-align: center; }
+    .ss-num { font-size: 1.6rem; font-weight: 900; color: var(--green); line-height: 1; }
+    .ss-label { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 0.2rem; }
+
+    /* ── LEADERBOARD TABLE ── */
+    #leaderboard { background: var(--dark); padding-bottom: 0; }
+    .section-label { display: inline-block; color: var(--green); font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 0.5rem; }
+    .section-title { font-size: clamp(1.6rem, 3vw, 2rem); font-weight: 900; letter-spacing: -0.5px; margin-bottom: 1.5rem; }
+    .lb-table-wrap { background: var(--dark-3); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 3rem; }
+    .lb-table { width: 100%; border-collapse: collapse; }
+    .lb-table th { text-align: left; padding: 0.9rem 1.25rem; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); background: var(--dark-4); border-bottom: 1px solid var(--border); }
+    .lb-table th.right, .lb-table td.right { text-align: right; }
+    .lb-table th.center, .lb-table td.center { text-align: center; }
+    .lb-table td { padding: 0.85rem 1.25rem; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 0.9rem; }
+    .lb-table tr:last-child td { border-bottom: none; }
+    .lb-table tr:hover td { background: rgba(46,204,113,0.03); }
+    .lb-rank { font-weight: 900; color: var(--text-muted); }
+    .lb-rank.r1 { color: var(--gold); }
+    .lb-rank.r2 { color: var(--silver); }
+    .lb-rank.r3 { color: var(--bronze); }
+    .lb-player { display: flex; align-items: center; gap: 0.75rem; }
+    .lb-avatar {
+      width: 32px; height: 32px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; font-weight: 800; flex-shrink: 0;
+    }
+    .lb-name { font-weight: 700; }
+    .lb-record { color: var(--text-muted); font-size: 0.85rem; }
+    .lb-winpct { font-weight: 800; }
+    .lb-winpct.high { color: var(--green); }
+    .lb-winpct.mid  { color: var(--gold); }
+    .lb-winpct.low  { color: var(--text-muted); }
+    .badge-champ { background: rgba(240,192,64,0.15); color: var(--gold); font-size: 0.7rem; font-weight: 700; padding: 0.15rem 0.5rem; border-radius: 4px; margin-left: 0.4rem; }
+    .badge-playoff { background: rgba(46,204,113,0.12); color: var(--green); font-size: 0.7rem; font-weight: 700; padding: 0.15rem 0.5rem; border-radius: 4px; margin-left: 0.4rem; }
+    .badge-seasons { background: rgba(255,255,255,0.06); color: var(--text-muted); font-size: 0.7rem; font-weight: 700; padding: 0.15rem 0.5rem; border-radius: 4px; }
+
+    /* ── PLAYER CARDS ── */
+    #players-grid-section { background: var(--dark-2); }
+    .players-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.25rem; }
+    .player-card {
+      background: var(--dark-3); border: 1px solid var(--border);
+      border-radius: 14px; overflow: hidden;
+      transition: border-color 0.2s, transform 0.2s;
+      cursor: pointer;
+    }
+    .player-card:hover { border-color: rgba(46,204,113,0.4); transform: translateY(-3px); }
+    .player-card-top { padding: 1.5rem; display: flex; align-items: center; gap: 1rem; }
+    .player-avatar {
+      width: 52px; height: 52px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem; font-weight: 900; flex-shrink: 0;
+    }
+    .player-card-name { font-size: 1rem; font-weight: 800; }
+    .player-card-meta { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.1rem; }
+    .player-card-stats {
+      display: grid; grid-template-columns: 1fr 1fr 1fr 1fr;
+      border-top: 1px solid var(--border);
+    }
+    .pc-stat {
+      padding: 0.85rem 0; text-align: center;
+      border-right: 1px solid var(--border);
+    }
+    .pc-stat:last-child { border-right: none; }
+    .pc-stat-num { font-size: 1.1rem; font-weight: 900; color: var(--green); }
+    .pc-stat-num.neutral { color: var(--text); }
+    .pc-stat-num.muted { color: var(--text-muted); }
+    .pc-stat-label { font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 0.1rem; }
+    .player-card-footer {
+      padding: 0.65rem 1.25rem; background: var(--dark-4);
+      border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 0.78rem; color: var(--text-muted);
+    }
+    .player-card-footer .best { color: var(--text); font-weight: 600; }
+
+    /* ── PLAYER DETAIL MODAL ── */
+    .modal-overlay { position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,0.75); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 1rem; }
+    .modal-overlay.open { display: flex; }
+    .modal { background: var(--dark-3); border: 1px solid var(--border); border-radius: 16px; padding: 0; width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; }
+    .modal-hero { padding: 2rem; display: flex; align-items: center; gap: 1.25rem; background: var(--dark-4); border-bottom: 1px solid var(--border); position: relative; }
+    .modal-avatar { width: 64px; height: 64px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; font-weight: 900; flex-shrink: 0; }
+    .modal-player-name { font-size: 1.4rem; font-weight: 900; letter-spacing: -0.5px; }
+    .modal-close { position: absolute; top: 1rem; right: 1rem; background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; line-height: 1; padding: 0.25rem; }
+    .modal-close:hover { color: var(--text); }
+    .modal-body { padding: 1.5rem; }
+    .modal-section-title { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.75rem; font-weight: 700; }
+    .modal-stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-bottom: 1.5rem; }
+    .modal-stat { background: var(--dark-4); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; text-align: center; }
+    .modal-stat-num { font-size: 1.5rem; font-weight: 900; color: var(--green); line-height: 1; }
+    .modal-stat-num.neutral { color: var(--text); }
+    .modal-stat-label { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 0.25rem; }
+    .season-row { display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 1rem; background: var(--dark-4); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 0.5rem; }
+    .season-row-year { font-weight: 800; font-size: 0.9rem; }
+    .season-row-stats { font-size: 0.85rem; color: var(--text-muted); }
+    .season-row-stats strong { color: var(--text); }
+    .season-row-badge { font-size: 0.7rem; }
+    .empty-state { text-align: center; padding: 3rem 1rem; color: var(--text-muted); }
+    .empty-icon { font-size: 2.5rem; margin-bottom: 0.75rem; }
+
+    /* ── SORT CONTROLS ── */
+    .table-controls { display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap; align-items: center; }
+    .sort-btn { background: var(--dark-3); border: 1px solid var(--border); color: var(--text-muted); padding: 0.4rem 0.9rem; border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-weight: 600; transition: all 0.2s; font-family: inherit; }
+    .sort-btn.active { background: rgba(46,204,113,0.15); border-color: rgba(46,204,113,0.4); color: var(--green); }
+    .search-input {
+      background: var(--dark-3); border: 1px solid var(--border);
+      border-radius: 6px; color: var(--text); padding: 0.4rem 0.9rem;
+      font-size: 0.85rem; font-family: inherit; margin-left: auto;
+    }
+    .search-input:focus { outline: none; border-color: rgba(46,204,113,0.4); }
+    .search-input::placeholder { color: var(--text-muted); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .season-summary-inner { gap: 1.5rem; }
+      .modal-stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .lb-table td:nth-child(5), .lb-table th:nth-child(5),
+      .lb-table td:nth-child(6), .lb-table th:nth-child(6) { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav>
+  <a href="index.html" class="nav-logo">ATP <span>TEANECK</span></a>
+  <ul class="nav-links">
+    <li><a href="index.html#overview">League</a></li>
+    <li><a href="index.html#standings">Standings</a></li>
+    <li><a href="index.html#schedule">Schedule</a></li>
+    <li><a href="index.html#results">Results</a></li>
+    <li><a href="players.html" class="active">Players</a></li>
+    <li><a href="index.html#playoffs">Playoffs</a></li>
+    <li><a href="index.html#rules">Rules</a></li>
+  </ul>
+  <a href="index.html#cta" class="nav-cta">Join Now</a>
+</nav>
+
+<!-- ── PAGE HEADER ── -->
+<div class="page-header">
+  <div class="page-header-bg"></div>
+  <div class="container">
+    <div class="page-header-label">ATP Teaneck</div>
+    <h1>Player Stats</h1>
+    <p>All-time records, season-by-season breakdowns, and career milestones for every player in the league.</p>
+  </div>
+</div>
+
+<!-- ── YEAR TABS ── -->
+<div class="year-bar" id="year-bar">
+  <!-- populated by JS -->
+</div>
+
+<!-- ── SEASON SUMMARY ── -->
+<div class="season-summary" id="season-summary">
+  <div class="season-summary-inner" id="summary-stats"></div>
+</div>
+
+<!-- ── LEADERBOARD ── -->
+<section id="leaderboard">
+  <div class="container">
+    <span class="section-label">Rankings</span>
+    <h2 class="section-title" id="lb-title">All-Time Leaderboard</h2>
+    <div class="table-controls">
+      <button class="sort-btn active" onclick="setSort('wins', this)">Wins</button>
+      <button class="sort-btn" onclick="setSort('winpct', this)">Win %</button>
+      <button class="sort-btn" onclick="setSort('matches', this)">Matches</button>
+      <button class="sort-btn" onclick="setSort('name', this)">A–Z</button>
+      <input class="search-input" id="player-search" placeholder="🔍  Search player…" oninput="renderAll()" />
+    </div>
+    <div class="lb-table-wrap">
+      <table class="lb-table">
+        <thead>
+          <tr>
+            <th style="width:2.5rem">#</th>
+            <th>Player</th>
+            <th class="center">W</th>
+            <th class="center">L</th>
+            <th class="center">Win %</th>
+            <th class="center">Matches</th>
+            <th class="center">Seasons</th>
+            <th class="center">Titles</th>
+          </tr>
+        </thead>
+        <tbody id="lb-body"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ── PLAYER CARDS ── -->
+<section id="players-grid-section">
+  <div class="container">
+    <span class="section-label">All Players</span>
+    <h2 class="section-title">Roster</h2>
+    <div class="players-grid" id="players-grid"></div>
+  </div>
+</section>
+
+<!-- ── PLAYER DETAIL MODAL ── -->
+<div class="modal-overlay" id="player-modal">
+  <div class="modal">
+    <div class="modal-hero">
+      <div class="modal-avatar" id="modal-avatar"></div>
+      <div>
+        <div class="modal-player-name" id="modal-name"></div>
+        <div style="font-size:0.85rem; color:var(--text-muted); margin-top:0.25rem;" id="modal-subtitle"></div>
+      </div>
+      <button class="modal-close" onclick="closePlayerModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-section-title">Career Stats</div>
+      <div class="modal-stats-grid" id="modal-career-stats"></div>
+      <div class="modal-section-title">Season by Season</div>
+      <div id="modal-seasons"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── SHARED PLAYER LIST (synced from admin roster via localStorage) ──
+const DEFAULT_PLAYERS = [
+  "Player 1","Player 2","Player 3","Player 4","Player 5",
+  "Player 6","Player 7","Player 8","Player 9","Player 10",
+  "Player 11","Player 12","Player 13","Player 14","Player 15",
+  "Player 16","Player 17","Player 18","Player 19","Player 20"
+];
+const players = JSON.parse(localStorage.getItem('atp_players') || 'null') || DEFAULT_PLAYERS;
+
+// ── STORAGE ──
+function getApproved() { return JSON.parse(localStorage.getItem('atp_approved') || '[]'); }
+
+// ── AVATAR COLORS ──
+const AVATAR_COLORS = [
+  ['#1a472a','#2ecc71'], ['#1a3047','#3498db'], ['#3d1a47','#9b59b6'],
+  ['#471a1a','#e74c3c'], ['#47341a','#e67e22'], ['#1a4747','#1abc9c'],
+  ['#2c3e50','#7f8c8d'], ['#1a2547','#2980b9'], ['#47251a','#d35400'],
+  ['#1a4730','#27ae60'], ['#3d3d1a','#f1c40f'], ['#47171a','#c0392b'],
+  ['#1a3d3d','#16a085'], ['#2d1a47','#8e44ad'], ['#1e4d1a','#27ae60'],
+  ['#4d1a2d','#e91e63'], ['#1a4d4d','#00bcd4'], ['#3d4d1a','#8bc34a'],
+  ['#4d3d1a','#ff9800'], ['#1a1a4d','#3f51b5'],
+];
+function avatarColors(name) {
+  const idx = players.indexOf(name) % AVATAR_COLORS.length;
+  return AVATAR_COLORS[Math.max(0, idx)];
+}
+function initials(name) {
+  return name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0,2);
+}
+
+// ── COMPUTE STATS ──
+function computeStats(filterYear) {
+  const approved = getApproved();
+  const stats = {};
+  players.forEach(n => {
+    stats[n] = { wins: 0, losses: 0, seasons: new Set(), titles: 0, playoffs: 0, bySeason: {} };
+  });
+
+  approved.forEach(m => {
+    const year = new Date(m.approvedAt).getFullYear();
+    if (filterYear !== 'all' && year !== filterYear) return;
+    const yearStr = String(year);
+
+    [m.player1, m.player2].forEach(name => {
+      if (!stats[name]) stats[name] = { wins: 0, losses: 0, seasons: new Set(), titles: 0, playoffs: 0, bySeason: {} };
+      stats[name].seasons.add(yearStr);
+      if (!stats[name].bySeason[yearStr]) stats[name].bySeason[yearStr] = { wins: 0, losses: 0 };
+    });
+
+    // winner is player1 in submission
+    const winner = m.player1, loser = m.player2;
+    if (stats[winner]) { stats[winner].wins++; stats[winner].bySeason[String(year)].wins++; }
+    if (stats[loser])  { stats[loser].losses++; stats[loser].bySeason[String(year)].losses++; }
+  });
+
+  // Convert seasons Set to count
+  Object.values(stats).forEach(s => { s.seasonCount = s.seasons.size; });
+  return stats;
+}
+
+function winPct(w, l) {
+  const total = w + l;
+  if (total === 0) return null;
+  return Math.round((w / total) * 100);
+}
+
+// ── STATE ──
+let currentYear = 'all';
+let currentSort = 'wins';
+
+function getAvailableYears() {
+  const approved = getApproved();
+  const years = new Set(approved.map(m => new Date(m.approvedAt).getFullYear()));
+  return Array.from(years).sort((a,b) => b - a);
+}
+
+// ── YEAR BAR ──
+function renderYearBar() {
+  const years = getAvailableYears();
+  const currentCalYear = new Date().getFullYear();
+  if (!years.includes(currentCalYear)) years.unshift(currentCalYear);
+
+  const bar = document.getElementById('year-bar');
+  const allTab = `<button class="year-tab ${currentYear === 'all' ? 'active' : ''}" onclick="setYear('all', this)">All Time</button>`;
+  const yearTabs = years.map(y =>
+    `<button class="year-tab ${currentYear === y ? 'active' : ''}" onclick="setYear(${y}, this)">${y}</button>`
+  ).join('');
+  bar.innerHTML = allTab + yearTabs;
+}
+
+function setYear(year, btn) {
+  currentYear = year === 'all' ? 'all' : parseInt(year);
+  document.querySelectorAll('.year-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('lb-title').textContent = year === 'all' ? 'All-Time Leaderboard' : `${year} Leaderboard`;
+  renderAll();
+}
+
+// ── SUMMARY BAR ──
+function renderSummary(stats) {
+  const approved = getApproved().filter(m =>
+    currentYear === 'all' || new Date(m.approvedAt).getFullYear() === currentYear
+  );
+  const totalMatches = approved.length;
+  const activePlayers = Object.values(stats).filter(s => s.wins + s.losses > 0).length;
+  const topWinner = Object.entries(stats).sort((a,b) => b[1].wins - a[1].wins)[0];
+
+  document.getElementById('summary-stats').innerHTML = `
+    <div class="ss-stat"><div class="ss-num">${players.length}</div><div class="ss-label">Players</div></div>
+    <div class="ss-stat"><div class="ss-num">${totalMatches}</div><div class="ss-label">Matches Played</div></div>
+    <div class="ss-stat"><div class="ss-num">${activePlayers}</div><div class="ss-label">Active Players</div></div>
+    <div class="ss-stat"><div class="ss-num">${topWinner && topWinner[1].wins > 0 ? topWinner[1].wins : '—'}</div><div class="ss-label">Most Wins</div></div>
+  `;
+}
+
+// ── SORT ──
+function setSort(key, btn) {
+  currentSort = key;
+  document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderAll();
+}
+
+function sortedPlayers(stats) {
+  const search = (document.getElementById('player-search')?.value || '').toLowerCase();
+  let list = players.filter(n => n.toLowerCase().includes(search));
+  const key = currentSort;
+  list.sort((a, b) => {
+    const sa = stats[a], sb = stats[b];
+    if (key === 'wins')    return sb.wins - sa.wins || sa.losses - sb.losses;
+    if (key === 'winpct') {
+      const pa = winPct(sa.wins, sa.losses) ?? -1;
+      const pb = winPct(sb.wins, sb.losses) ?? -1;
+      return pb - pa;
+    }
+    if (key === 'matches') return (sb.wins + sb.losses) - (sa.wins + sa.losses);
+    if (key === 'name')    return a.localeCompare(b);
+    return 0;
+  });
+  return list;
+}
+
+// ── LEADERBOARD TABLE ──
+function renderLeaderboard(stats) {
+  const sorted = sortedPlayers(stats);
+  const body = document.getElementById('lb-body');
+  if (sorted.length === 0) { body.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:2rem;color:var(--text-muted);">No players found.</td></tr>`; return; }
+  body.innerHTML = sorted.map((name, i) => {
+    const s = stats[name];
+    const rank = i + 1;
+    const rankCls = rank === 1 ? 'r1' : rank === 2 ? 'r2' : rank === 3 ? 'r3' : '';
+    const [bg, fg] = avatarColors(name);
+    const pct = winPct(s.wins, s.losses);
+    const pctDisplay = pct === null ? '—' : `${pct}%`;
+    const pctCls = pct === null ? '' : pct >= 60 ? 'high' : pct >= 40 ? 'mid' : 'low';
+    const titlesBadge = s.titles > 0 ? `<span class="badge-champ">🏆 ×${s.titles}</span>` : '';
+    const seasonsBadge = currentYear === 'all' ? `<span class="badge-seasons">${s.seasonCount || 0} season${s.seasonCount !== 1 ? 's' : ''}</span>` : '';
+    return `<tr onclick="openPlayerModal('${name.replace(/'/g,"\\'")}', stats)" style="cursor:pointer;">
+      <td class="lb-rank ${rankCls}">${rank}</td>
+      <td><div class="lb-player">
+        <div class="lb-avatar" style="background:${bg};color:${fg}">${initials(name)}</div>
+        <div>
+          <span class="lb-name">${name}</span>${titlesBadge}
+          ${seasonsBadge}
+        </div>
+      </div></td>
+      <td class="center" style="color:var(--green);font-weight:800">${s.wins}</td>
+      <td class="center lb-record">${s.losses}</td>
+      <td class="center lb-winpct ${pctCls}">${pctDisplay}</td>
+      <td class="center">${s.wins + s.losses}</td>
+      <td class="center">${currentYear === 'all' ? (s.seasonCount || 0) : (s.wins + s.losses > 0 ? '✓' : '—')}</td>
+      <td class="center">${s.titles > 0 ? `🏆 ${s.titles}` : '—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ── PLAYER CARDS ──
+function renderPlayerCards(stats) {
+  const sorted = sortedPlayers(stats);
+  const grid = document.getElementById('players-grid');
+  if (sorted.length === 0) { grid.innerHTML = `<div class="empty-state"><div class="empty-icon">🎾</div><p>No players found.</p></div>`; return; }
+  grid.innerHTML = sorted.map(name => {
+    const s = stats[name];
+    const [bg, fg] = avatarColors(name);
+    const pct = winPct(s.wins, s.losses);
+    const matches = s.wins + s.losses;
+    const yearLabel = currentYear === 'all' ? `${s.seasonCount || 0} season${s.seasonCount !== 1 ? 's' : ''}` : `${currentYear} Season`;
+    return `
+      <div class="player-card" onclick="openPlayerModal('${name.replace(/'/g,"\\'")}', stats)">
+        <div class="player-card-top">
+          <div class="player-avatar" style="background:${bg};color:${fg}">${initials(name)}</div>
+          <div>
+            <div class="player-card-name">${name}</div>
+            <div class="player-card-meta">${yearLabel}</div>
+          </div>
+        </div>
+        <div class="player-card-stats">
+          <div class="pc-stat">
+            <div class="pc-stat-num">${s.wins}</div>
+            <div class="pc-stat-label">W</div>
+          </div>
+          <div class="pc-stat">
+            <div class="pc-stat-num muted">${s.losses}</div>
+            <div class="pc-stat-label">L</div>
+          </div>
+          <div class="pc-stat">
+            <div class="pc-stat-num ${pct !== null && pct >= 50 ? '' : 'muted'}">${pct !== null ? pct + '%' : '—'}</div>
+            <div class="pc-stat-label">Win%</div>
+          </div>
+          <div class="pc-stat">
+            <div class="pc-stat-num neutral">${matches}</div>
+            <div class="pc-stat-label">GP</div>
+          </div>
+        </div>
+        <div class="player-card-footer">
+          <span>${s.titles > 0 ? '🏆 Champion' : matches === 0 ? 'No matches yet' : 'Active'}</span>
+          <span class="best">${pct !== null ? `${s.wins}–${s.losses}` : 'Pre-season'}</span>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ── PLAYER DETAIL MODAL ──
+let cachedStats = {};
+
+function openPlayerModal(name, statsObj) {
+  const s = statsObj[name] || { wins: 0, losses: 0, seasons: new Set(), titles: 0, bySeason: {}, seasonCount: 0 };
+  const [bg, fg] = avatarColors(name);
+  const pct = winPct(s.wins, s.losses);
+  const matches = s.wins + s.losses;
+
+  document.getElementById('modal-avatar').style.background = bg;
+  document.getElementById('modal-avatar').style.color = fg;
+  document.getElementById('modal-avatar').textContent = initials(name);
+  document.getElementById('modal-name').textContent = name;
+  document.getElementById('modal-subtitle').textContent =
+    currentYear === 'all' ? `${s.seasonCount || 0} season${s.seasonCount !== 1 ? 's' : ''}` : `${currentYear} Season`;
+
+  document.getElementById('modal-career-stats').innerHTML = `
+    <div class="modal-stat"><div class="modal-stat-num">${s.wins}</div><div class="modal-stat-label">Wins</div></div>
+    <div class="modal-stat"><div class="modal-stat-num neutral">${s.losses}</div><div class="modal-stat-label">Losses</div></div>
+    <div class="modal-stat"><div class="modal-stat-num">${pct !== null ? pct + '%' : '—'}</div><div class="modal-stat-label">Win %</div></div>
+    <div class="modal-stat"><div class="modal-stat-num neutral">${matches}</div><div class="modal-stat-label">Matches</div></div>
+    <div class="modal-stat"><div class="modal-stat-num neutral">${s.seasonCount || 0}</div><div class="modal-stat-label">Seasons</div></div>
+    <div class="modal-stat"><div class="modal-stat-num">${s.titles > 0 ? '🏆 ' + s.titles : '—'}</div><div class="modal-stat-label">Titles</div></div>
+  `;
+
+  const bySeason = s.bySeason || {};
+  const seasonKeys = Object.keys(bySeason).sort((a,b) => b - a);
+  if (seasonKeys.length === 0) {
+    document.getElementById('modal-seasons').innerHTML =
+      `<div class="empty-state"><div class="empty-icon" style="font-size:1.5rem">📅</div><p style="font-size:0.9rem">No season data yet.</p></div>`;
+  } else {
+    document.getElementById('modal-seasons').innerHTML = seasonKeys.map(yr => {
+      const ss = bySeason[yr];
+      const p = winPct(ss.wins, ss.losses);
+      return `<div class="season-row">
+        <div class="season-row-year">${yr} Season</div>
+        <div class="season-row-stats"><strong>${ss.wins}–${ss.losses}</strong> · ${p !== null ? p + '%' : '—'} win rate</div>
+      </div>`;
+    }).join('');
+  }
+
+  document.getElementById('player-modal').classList.add('open');
+}
+
+function closePlayerModal() {
+  document.getElementById('player-modal').classList.remove('open');
+}
+
+// Close modal on overlay click
+document.getElementById('player-modal').addEventListener('click', function(e) {
+  if (e.target === this) closePlayerModal();
+});
+
+// ── MAIN RENDER ──
+function renderAll() {
+  const stats = computeStats(currentYear);
+  cachedStats = stats;
+  renderSummary(stats);
+  renderLeaderboard(stats);
+  renderPlayerCards(stats);
+}
+
+// ── INIT ──
+renderYearBar();
+renderAll();
+</script>
+
+</body>
+</html>

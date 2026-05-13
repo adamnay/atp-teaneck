@@ -1565,6 +1565,10 @@
         <input type="email" class="form-input" id="reg-email" placeholder="your@email.com" />
       </div>
       <div class="form-group">
+        <label class="form-label">Phone Number <span style="color:#e74c3c">*</span></label>
+        <input type="tel" class="form-input" id="reg-phone" placeholder="(555) 555-5555" />
+      </div>
+      <div class="form-group">
         <label class="form-label" style="display:flex;align-items:flex-start;gap:0.75rem;cursor:pointer;">
           <input type="checkbox" id="reg-avail" style="margin-top:3px;accent-color:var(--green);width:16px;height:16px;flex-shrink:0;" />
           <span>I confirm I am available for the majority of the season dates (Jun 15 – Aug 23, 2026) and understand matches must be completed within their scheduled week.</span>
@@ -2048,6 +2052,7 @@ renderSchedule(1);
 function openRegModal() {
   document.getElementById('reg-name').value = '';
   document.getElementById('reg-email').value = '';
+  document.getElementById('reg-phone').value = '';
   document.getElementById('reg-avail').checked = false;
   document.getElementById('reg-form-wrap').style.display = 'block';
   document.getElementById('reg-success').classList.remove('show');
@@ -2057,9 +2062,11 @@ function closeRegModal() { document.getElementById('reg-modal').classList.remove
 function submitRegistration() {
   const name = document.getElementById('reg-name').value.trim();
   const email = document.getElementById('reg-email').value.trim();
+  const phone = document.getElementById('reg-phone').value.trim();
   const avail = document.getElementById('reg-avail').checked;
   if (!name) { alert('Please enter your full name.'); return; }
   if (!email || !email.includes('@')) { alert('Please enter a valid email address.'); return; }
+  if (!phone) { alert('Please enter your phone number.'); return; }
   if (!avail) { alert('Please confirm your availability for the season dates.'); return; }
   // Open Venmo payment link
   const note = encodeURIComponent(`ATP Teaneck Season 1 Registration - ${name}`);

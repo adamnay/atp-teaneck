@@ -881,7 +881,7 @@
     <li><a href="#rules">Rules</a></li>
     <li><a href="#admin">Admin</a></li>
   </ul>
-  <a href="#cta" class="nav-cta">Join Now</a>
+  <a href="#" class="nav-cta" onclick="openRegModal();return false;">Join Now</a>
 </nav>
 
 <!-- ── HERO ── -->
@@ -911,7 +911,7 @@
       </div>
     </div>
     <div class="hero-cta-group">
-      <a href="#cta" class="btn-primary">Register — $250</a>
+      <a href="#" class="btn-primary" onclick="openRegModal();return false;">Register — $250</a>
       <a href="#format" class="btn-ghost">Learn the Format</a>
     </div>
   </div>
@@ -1484,7 +1484,7 @@
       <h2>Ready to Join <span style="color:var(--green);">ATP Teaneck?</span></h2>
       <p>20 spots. $250 entry. $2,500 in prizes. Season 1 is filling fast.</p>
       <div class="hero-cta-group">
-        <a href="mailto:commissioner@atpteaneck.com?subject=Season 1 Registration" class="btn-primary">Register Now — $250</a>
+        <a href="#" class="btn-primary" onclick="openRegModal();return false;">Register Now — $250</a>
         <a href="#format" class="btn-ghost">Read the Rules</a>
       </div>
     </div>
@@ -1540,6 +1540,49 @@
 
 
 <!-- ── SCORE SUBMISSION MODAL ── -->
+<!-- ── REGISTRATION MODAL ── -->
+<div class="modal-overlay" id="reg-modal">
+  <div class="modal" style="max-width:480px;">
+    <div class="modal-header">
+      <div class="modal-title">Register for ATP Teaneck</div>
+      <button class="modal-close" onclick="closeRegModal()">×</button>
+    </div>
+    <div id="reg-form-wrap">
+      <div style="background:rgba(46,204,113,0.07);border:1px solid rgba(46,204,113,0.2);border-radius:8px;padding:1rem 1.25rem;margin-bottom:1.5rem;">
+        <div style="font-size:0.78rem;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:0.5rem;">Season 1 Dates</div>
+        <div style="font-size:0.88rem;color:var(--text);line-height:1.7;">
+          <div>🎾 <strong>Regular Season:</strong> Jun 15 – Aug 2, 2026</div>
+          <div>🏆 <strong>Playoffs:</strong> Aug 10 – Aug 23, 2026</div>
+          <div style="margin-top:0.5rem;color:var(--green);font-weight:700;">Entry Fee: $250</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Full Name <span style="color:#e74c3c">*</span></label>
+        <input type="text" class="form-input" id="reg-name" placeholder="Your full name" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email Address <span style="color:#e74c3c">*</span></label>
+        <input type="email" class="form-input" id="reg-email" placeholder="your@email.com" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" style="display:flex;align-items:flex-start;gap:0.75rem;cursor:pointer;">
+          <input type="checkbox" id="reg-avail" style="margin-top:3px;accent-color:var(--green);width:16px;height:16px;flex-shrink:0;" />
+          <span>I confirm I am available for the majority of the season dates (Jun 15 – Aug 23, 2026) and understand matches must be completed within their scheduled week.</span>
+        </label>
+      </div>
+      <div class="form-note" style="margin-bottom:1.25rem;">After clicking <strong>Pay Now</strong> you will be sent to Venmo to complete your $250 entry fee. Your registration is confirmed once payment is received.</div>
+      <button class="submit-btn" onclick="submitRegistration()">💳 Pay Now — $250 via Venmo</button>
+    </div>
+    <div class="form-success" id="reg-success">
+      <div class="form-success-icon">🎾</div>
+      <h3>You're registered!</h3>
+      <p>Complete your $250 payment on Venmo to secure your spot. See you on the court!</p>
+      <a href="https://venmo.com/AdamNayowitz?txn=pay&amount=250&note=ATP%20Teaneck%20Season%201%20Registration" target="_blank" class="submit-btn" style="display:block;text-align:center;text-decoration:none;margin-top:1.25rem;">Open Venmo to Pay</a>
+      <button class="submit-btn" onclick="closeRegModal()" style="margin-top:0.75rem;background:transparent;border:1px solid var(--border);color:var(--text-muted);">Close</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-overlay" id="submit-modal">
   <div class="modal">
     <div class="modal-header">
@@ -2000,6 +2043,30 @@ buildStandings();
 buildWeekStandings();
 renderResults();
 renderSchedule(1);
+
+// ── REGISTRATION MODAL ──
+function openRegModal() {
+  document.getElementById('reg-name').value = '';
+  document.getElementById('reg-email').value = '';
+  document.getElementById('reg-avail').checked = false;
+  document.getElementById('reg-form-wrap').style.display = 'block';
+  document.getElementById('reg-success').classList.remove('show');
+  document.getElementById('reg-modal').classList.add('open');
+}
+function closeRegModal() { document.getElementById('reg-modal').classList.remove('open'); }
+function submitRegistration() {
+  const name = document.getElementById('reg-name').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const avail = document.getElementById('reg-avail').checked;
+  if (!name) { alert('Please enter your full name.'); return; }
+  if (!email || !email.includes('@')) { alert('Please enter a valid email address.'); return; }
+  if (!avail) { alert('Please confirm your availability for the season dates.'); return; }
+  // Open Venmo payment link
+  const note = encodeURIComponent(`ATP Teaneck Season 1 Registration - ${name}`);
+  window.open(`https://venmo.com/AdamNayowitz?txn=pay&amount=250&note=${note}`, '_blank');
+  document.getElementById('reg-form-wrap').style.display = 'none';
+  document.getElementById('reg-success').classList.add('show');
+}
 </script>
 
 </body>
